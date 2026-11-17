@@ -17,11 +17,18 @@ CSA1604/
 │   └── README.md  (Index of all screenshots, Exp 01 to 42, in order)
 │
 ├── ASSESSMENTS/
+│   ├── CO3 AT1 Experiments/  (report + screenshots)
 │   ├── Vino Aldrin E_192511481_CSA1604_CO1_Activity-I.pdf
 │   ├── Vino Aldrin E_192511481_CSA1604_CO1_AT-1_Short_Answer_Test.pdf
 │   ├── Vino Aldrin E_192511481_CSA1604_CO1_AT-2_Technical_Presentation.pdf
-│   ├── Vino Aldrin E_192511481_CSA1604_CO1_AT-2_Technical_Presentation.pptx
 │   └── Vino Aldrin E_192511481_CSA1604_CO1_AT-3_Concept_Mapping.pdf
+│
+├── ASSIGNMENTS/
+│   ├── CO1 Assignment 1 FreshCart/                 (report + screenshots)
+│   ├── CO2 Assignment 2 Data Preprocessing/        (report + screenshots)
+│   ├── CO3 Assignment 3 Classification/            (report + screenshots)
+│   ├── CO4 Assignment 4 Clustering and Association/ (report + screenshots)
+│   └── CO5 Assignment 5 Smart City Analytics/      (report + screenshots)
 │
 └── LAB EXPERIMENTS (Day wise)/
     ├── Day - 1/
@@ -83,8 +90,23 @@ CSA1604/
 | :--- | :--- | :--- | :--- |
 | **CO1** | Activity-I | Measures of Central Tendency & Dispersion Problem Solving | [`Vino Aldrin E_192511481_CSA1604_CO1_Activity-I.pdf`](ASSESSMENTS/Vino%20Aldrin%20E_192511481_CSA1604_CO1_Activity-I.pdf) |
 | **CO1** | AT-1 | Short Answer Test on Data Warehousing & OLAP Concepts | [`Vino Aldrin E_192511481_CSA1604_CO1_AT-1_Short_Answer_Test.pdf`](ASSESSMENTS/Vino%20Aldrin%20E_192511481_CSA1604_CO1_AT-1_Short_Answer_Test.pdf) |
-| **CO1** | AT-2 | Technical Presentation on OLAP & Data Cubes | [`Vino Aldrin E_192511481_CSA1604_CO1_AT-2_Technical_Presentation.pdf`](ASSESSMENTS/Vino%20Aldrin%20E_192511481_CSA1604_CO1_AT-2_Technical_Presentation.pdf) <br> [`Vino Aldrin E_192511481_CSA1604_CO1_AT-2_Technical_Presentation.pptx`](ASSESSMENTS/Vino%20Aldrin%20E_192511481_CSA1604_CO1_AT-2_Technical_Presentation.pptx) |
+| **CO1** | AT-2 | Technical Presentation on OLAP & Data Cubes | [`Vino Aldrin E_192511481_CSA1604_CO1_AT-2_Technical_Presentation.pdf`](ASSESSMENTS/Vino%20Aldrin%20E_192511481_CSA1604_CO1_AT-2_Technical_Presentation.pdf) |
 | **CO1** | AT-3 | Concept Mapping on Decision Support Systems & Data Warehousing | [`Vino Aldrin E_192511481_CSA1604_CO1_AT-3_Concept_Mapping.pdf`](ASSESSMENTS/Vino%20Aldrin%20E_192511481_CSA1604_CO1_AT-3_Concept_Mapping.pdf) |
+| **CO3** | AT-1 | Experiments in R (preference, outliers, decision tree, class comparison, age vs body fat) | [`Vino Aldrin E_192511481_CSA1604_CO3_AT1_Experiments.pdf`](<ASSESSMENTS/CO3 AT1 Experiments/Vino Aldrin E_192511481_CSA1604_CO3_AT1_Experiments.pdf>) |
+
+---
+
+## 📝 Assignments (CO1 – CO5)
+
+| CO | Assignment | Topic | Folder |
+| :--- | :--- | :--- | :--- |
+| **CO1** | Assignment 1 | FreshCart – retail data warehouse, star schema and OLAP | [`CO1 Assignment 1 FreshCart`](<ASSIGNMENTS/CO1 Assignment 1 FreshCart>) |
+| **CO2** | Assignment 2 | Data preprocessing – cleaning, integration, dispersion, discretisation | [`CO2 Assignment 2 Data Preprocessing`](<ASSIGNMENTS/CO2 Assignment 2 Data Preprocessing>) |
+| **CO3** | Assignment 3 | Classification – trees, Bayes, rules, backpropagation, SVM, evaluation | [`CO3 Assignment 3 Classification`](<ASSIGNMENTS/CO3 Assignment 3 Classification>) |
+| **CO4** | Assignment 4 | Clustering and association – k-means, EM, Apriori, FP-growth | [`CO4 Assignment 4 Clustering and Association`](<ASSIGNMENTS/CO4 Assignment 4 Clustering and Association>) |
+| **CO5** | Assignment 5 | Smart-city analytics – text, web and spatial mining, privacy | [`CO5 Assignment 5 Smart City Analytics`](<ASSIGNMENTS/CO5 Assignment 5 Smart City Analytics>) |
+
+Each folder holds the report (PDF) and the screenshots of every program run used in it.
 
 ---
 
@@ -171,3 +193,8 @@ Day 1 and Day 2 in R, Day 3 and Day 4 in Weka 3.9.6 (with R for graphs and calcu
 - Commit history: one commit per experiment, titled `EXP NN - ...`.
 
 ---
+
+## © Copyright
+
+**© 2026 Vino Aldrin E (192511481), SIMATS. All rights reserved.**
+All assignment and assessment files are watermarked on every page and every image, and the reports are image-only PDFs with text copying, printing and editing disabled. No part of this repository may be copied, reused, redistributed or submitted as someone else's work. See [LICENSE](LICENSE).
