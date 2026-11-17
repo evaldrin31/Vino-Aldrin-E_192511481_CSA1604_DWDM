@@ -16,13 +16,6 @@ CSA1604/
 │   ├── Exp 01 - Approximate Median.png ... Exp 42 e - Metarule Console Output (R).png
 │   └── README.md  (Index of all screenshots, Exp 01 to 42, in order)
 │
-├── ASSESSMENTS/
-│   ├── CO3 AT1 Experiments/  (report + screenshots)
-│   ├── Vino Aldrin E_192511481_CSA1604_CO1_Activity-I.pdf
-│   ├── Vino Aldrin E_192511481_CSA1604_CO1_AT-1_Short_Answer_Test.pdf
-│   ├── Vino Aldrin E_192511481_CSA1604_CO1_AT-2_Technical_Presentation.pdf
-│   └── Vino Aldrin E_192511481_CSA1604_CO1_AT-3_Concept_Mapping.pdf
-│
 ├── ASSIGNMENTS/
 │   ├── CO1 Assignment 1 FreshCart/                 (report + screenshots)
 │   ├── CO2 Assignment 2 Data Preprocessing/        (report + screenshots)
@@ -81,18 +74,6 @@ CSA1604/
         ├── Exp - 41/ (Standard deviation and variance of AvgSpeed and TotalTime)
         └── Exp - 42/ (Frequent itemsets (Apriori and FP-growth) and metarule rules (MONKEY transactions))
 ```
-
----
-
-## 📑 Assessments
-
-| Course Outcome (CO) | Assessment Tool | Description | File |
-| :--- | :--- | :--- | :--- |
-| **CO1** | Activity-I | Measures of Central Tendency & Dispersion Problem Solving | [`Vino Aldrin E_192511481_CSA1604_CO1_Activity-I.pdf`](ASSESSMENTS/Vino%20Aldrin%20E_192511481_CSA1604_CO1_Activity-I.pdf) |
-| **CO1** | AT-1 | Short Answer Test on Data Warehousing & OLAP Concepts | [`Vino Aldrin E_192511481_CSA1604_CO1_AT-1_Short_Answer_Test.pdf`](ASSESSMENTS/Vino%20Aldrin%20E_192511481_CSA1604_CO1_AT-1_Short_Answer_Test.pdf) |
-| **CO1** | AT-2 | Technical Presentation on OLAP & Data Cubes | [`Vino Aldrin E_192511481_CSA1604_CO1_AT-2_Technical_Presentation.pdf`](ASSESSMENTS/Vino%20Aldrin%20E_192511481_CSA1604_CO1_AT-2_Technical_Presentation.pdf) |
-| **CO1** | AT-3 | Concept Mapping on Decision Support Systems & Data Warehousing | [`Vino Aldrin E_192511481_CSA1604_CO1_AT-3_Concept_Mapping.pdf`](ASSESSMENTS/Vino%20Aldrin%20E_192511481_CSA1604_CO1_AT-3_Concept_Mapping.pdf) |
-| **CO3** | AT-1 | Experiments in R (preference, outliers, decision tree, class comparison, age vs body fat) | [`Vino Aldrin E_192511481_CSA1604_CO3_AT1_Experiments.pdf`](<ASSESSMENTS/CO3 AT1 Experiments/Vino Aldrin E_192511481_CSA1604_CO3_AT1_Experiments.pdf>) |
 
 ---
 
@@ -197,4 +178,4 @@ Day 1 and Day 2 in R, Day 3 and Day 4 in Weka 3.9.6 (with R for graphs and calcu
 ## © Copyright
 
 **© 2026 Vino Aldrin E (192511481), SIMATS. All rights reserved.**
-All assignment and assessment files are watermarked on every page and every image, and the reports are image-only PDFs with text copying, printing and editing disabled. No part of this repository may be copied, reused, redistributed or submitted as someone else's work. See [LICENSE](LICENSE).
+All assignment files are watermarked on every page and every image, and the reports are image-only PDFs with text copying, printing and editing disabled. No part of this repository may be copied, reused, redistributed or submitted as someone else's work. See [LICENSE](LICENSE).
