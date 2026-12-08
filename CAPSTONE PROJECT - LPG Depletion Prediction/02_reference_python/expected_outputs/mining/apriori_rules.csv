@@ -1,0 +1,8 @@
+Antecedent,Consequent,Support,Confidence,Lift
+"Level=High, Run3",Usage=Slow,0.25,1.0,2.133
+"Level=High, Run2",Usage=Slow,0.125,1.0,2.133
+Level=High,Usage=Slow,0.375,0.923,1.969
+Usage=Slow,Level=High,0.375,0.8,1.969
+"Run3, Usage=Slow",Level=High,0.25,0.8,1.969
+"Run2, Usage=Slow",Level=High,0.125,0.8,1.969
+Level=Low,Usage=Medium,0.156,0.833,1.905

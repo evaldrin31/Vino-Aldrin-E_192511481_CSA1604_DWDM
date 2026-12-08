@@ -1,0 +1,11 @@
+Run,Model,MAE,RMSE,R2,t_star_pred,t_star_obs
+Run 2,Linear Regression,1.873,2.215,0.899,27.48,28.13
+Run 2,Polynomial Regression (deg 2),4.706,5.422,0.397,25.9,28.13
+Run 2,Random Forest,13.813,15.476,-3.914,,28.13
+Run 2,SVR (RBF kernel),28.402,32.728,-20.976,,28.13
+Run 2,kNN (k = 5),13.835,15.496,-3.927,,28.13
+Run 3,Linear Regression,2.019,2.515,0.899,58.23,56.82
+Run 3,Polynomial Regression (deg 2),1.709,2.133,0.927,57.55,56.82
+Run 3,Random Forest,11.06,13.597,-1.953,,56.82
+Run 3,SVR (RBF kernel),11.485,16.546,-3.373,,56.82
+Run 3,kNN (k = 5),11.051,13.588,-1.949,,56.82

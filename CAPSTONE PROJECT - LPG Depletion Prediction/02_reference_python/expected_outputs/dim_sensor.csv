@@ -1,0 +1,2 @@
+Sensor_Key,Sensor_Type,Mount,Interface
+1,10 kg bar load cell + HX711,Cantilever screwed to a board edge (lid as platform),ESP32 USB serial 115200

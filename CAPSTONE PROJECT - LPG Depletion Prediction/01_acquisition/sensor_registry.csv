@@ -1,0 +1,2 @@
+Sensor_Key,Sensor_Type,Capacity_kg,Amplifier,Mount,Interface
+1,Bar load cell,10,HX711 (24-bit),Cantilever screwed to a board edge (lid as platform),ESP32 USB serial 115200

@@ -1,0 +1,10 @@
+{
+  "total_rows": 574,
+  "duplicates_removed": 0,
+  "out_of_range_removed": 0,
+  "spikes_removed": 0,
+  "missing_filled": 0,
+  "clean_rows": 574,
+  "valid_reading_rate_pct": 100.0,
+  "olap_rollup_reconciles": true
+}

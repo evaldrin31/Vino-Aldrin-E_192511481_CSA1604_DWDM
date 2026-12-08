@@ -12,6 +12,8 @@
 
 ```
 CSA1604/
+├── CAPSTONE PROJECT - LPG Depletion Prediction/   (code, data, KNIME / Orange / Power BI files, dashboard)
+│
 ├── ALL LAB EXPERIMENTS/
 │   ├── Exp 01 - Approximate Median.png ... Exp 42 e - Metarule Console Output (R).png
 │   └── README.md  (Index of all screenshots, Exp 01 to 42, in order)
@@ -74,6 +76,13 @@ CSA1604/
         ├── Exp - 41/ (Standard deviation and variance of AvgSpeed and TotalTime)
         └── Exp - 42/ (Frequent itemsets (Apriori and FP-growth) and metarule rules (MONKEY transactions))
 ```
+
+---
+
+## 🔥 Capstone Project
+
+**Prediction of LPG Cylinder Depletion Using Linear Regression on Load Cell Sensor-Based Simulated Data** – ESP32 + HX711 load cell, ETL into a star-schema warehouse, OLAP, Linear Regression refill forecast, K-Means and Apriori, built in Python, KNIME, Orange and Power BI, with a live localhost dashboard.
+Folder: [`CAPSTONE PROJECT - LPG Depletion Prediction`](<CAPSTONE PROJECT - LPG Depletion Prediction>)
 
 ---
 

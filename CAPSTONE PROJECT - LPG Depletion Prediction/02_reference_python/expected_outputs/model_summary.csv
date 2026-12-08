@@ -1,0 +1,4 @@
+Run_ID,Train_Rows,Test_Rows,Train_Cutoff_Min,Beta0_Intercept,Beta1_Slope_pct_per_min,MAE,RMSE,R2,Threshold_Pct,t_star_Predicted_Min,t_star_Observed_Min,Delta_t_star_Min
+1,30,13,4.65,101.0698,-12.5472,7.377,8.733,-0.4228,20.0,6.46,,
+2,123,53,19.63,103.6783,-3.0458,1.873,2.215,0.8994,20.0,27.47,28.13,0.66
+3,248,107,39.72,102.1439,-1.4107,2.019,2.515,0.899,20.0,58.23,56.82,1.41

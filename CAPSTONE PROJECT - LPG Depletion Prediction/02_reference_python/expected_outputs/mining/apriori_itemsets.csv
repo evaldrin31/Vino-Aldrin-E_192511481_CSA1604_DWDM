@@ -1,0 +1,22 @@
+Itemset,Support
+Run3,0.594
+Usage=Slow,0.469
+Usage=Medium,0.438
+Level=High,0.406
+Level=Mid,0.406
+"Level=High, Usage=Slow",0.375
+Run2,0.312
+"Run3, Usage=Slow",0.312
+"Run3, Usage=Medium",0.281
+"Level=Mid, Usage=Medium",0.281
+"Level=High, Run3, Usage=Slow",0.25
+"Level=Mid, Run3",0.25
+"Level=High, Run3",0.25
+Level=Low,0.188
+"Level=Mid, Run3, Usage=Medium",0.188
+"Level=Low, Usage=Medium",0.156
+"Run2, Usage=Slow",0.156
+"Run2, Usage=Medium",0.156
+"Level=Mid, Run2",0.125
+"Level=High, Run2",0.125
+"Level=High, Run2, Usage=Slow",0.125

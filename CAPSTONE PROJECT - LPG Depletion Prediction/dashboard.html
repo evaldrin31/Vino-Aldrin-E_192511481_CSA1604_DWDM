@@ -1,0 +1,500 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LPG Depletion Monitor</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Condensed:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#0a1622; --panel:#0f2131; --panel2:#12283b; --line:#1d3a52; --text:#e4edf5; --muted:#86a0b6;
+  --flame:#3d8bff; --flame2:#62e3ea; --amber:#ffb547; --red:#e5434a; --ok:#47d68f;
+  --liq-top:#7ff0f4; --liq-bot:#2c6ff0;
+  --cond:"Barlow Condensed","Arial Narrow",sans-serif; --body:"Barlow",system-ui,sans-serif;
+}
+[data-status="low"]{--liq-top:#ffd27a; --liq-bot:#f08a24}
+[data-status="refill"],[data-status="empty"]{--liq-top:#ff8a8f; --liq-bot:#c8202a}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--ink);color:var(--text);font-family:var(--body);font-size:15px;line-height:1.45}
+body{background:
+  radial-gradient(900px 600px at 18% 30%, rgba(61,139,255,.10), transparent 60%),
+  radial-gradient(700px 500px at 85% 0%, rgba(98,227,234,.06), transparent 60%), var(--ink);min-height:100vh}
+button,input{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--flame2);outline-offset:2px}
+.app{max-width:1440px;margin:0 auto;padding:22px 28px 36px}
+
+/* header */
+header{display:flex;align-items:center;gap:16px;margin-bottom:18px}
+.mark{width:38px;height:38px;flex:none}
+.title h1{font-family:var(--cond);font-weight:600;font-size:28px;letter-spacing:.2px;margin:0;line-height:1}
+.title p{margin:3px 0 0;color:var(--muted);font-size:13.5px}
+.spacer{flex:1}
+.pill{display:flex;align-items:center;gap:8px;padding:7px 14px;border-radius:999px;background:var(--panel);border:1px solid var(--line);font-size:13.5px;white-space:nowrap}
+.dot{width:9px;height:9px;border-radius:50%;background:var(--muted)}
+.pill.live .dot{background:var(--ok);box-shadow:0 0 0 0 rgba(71,214,143,.6);animation:ping 1.8s infinite}
+.pill.demo .dot{background:var(--flame)}
+.pill.off .dot{background:var(--red)}
+@keyframes ping{0%{box-shadow:0 0 0 0 rgba(71,214,143,.55)}80%,100%{box-shadow:0 0 0 9px rgba(71,214,143,0)}}
+.clock{font-family:var(--cond);font-size:22px;color:var(--muted);min-width:92px;text-align:right}
+
+/* alert strip */
+.alert{display:none;align-items:center;gap:12px;padding:11px 16px;border-radius:12px;margin-bottom:16px;font-weight:500}
+.alert.show{display:flex}
+.alert.warn{background:rgba(255,181,71,.12);border:1px solid rgba(255,181,71,.45);color:#ffd59a}
+.alert.bad{background:rgba(229,67,74,.14);border:1px solid rgba(229,67,74,.55);color:#ffb3b6}
+.alert.idle{background:var(--panel);border:1px solid var(--line);color:var(--muted)}
+.alert svg{flex:none}
+
+/* layout */
+.grid{display:grid;grid-template-columns:minmax(330px,420px) 1fr;gap:18px;align-items:stretch}
+.right{display:grid;grid-template-rows:auto 1fr auto auto;gap:18px;min-width:0}
+.panel{background:linear-gradient(180deg,var(--panel2),var(--panel));border:1px solid var(--line);border-radius:18px}
+
+/* stage */
+.stage{padding:20px 20px 16px;display:flex;flex-direction:column;align-items:center;position:relative;overflow:hidden}
+.stage h2,.panel h2{font-family:var(--cond);font-weight:500;font-size:19px;margin:0;color:var(--text)}
+.stage .sub{color:var(--muted);font-size:13px;margin-top:2px}
+.stage-head{align-self:stretch;display:flex;justify-content:space-between;align-items:baseline}
+#cyl{width:100%;max-width:360px;height:auto;margin:auto 0 4px}
+#liquid{transition:transform 1.2s cubic-bezier(.3,.7,.2,1)}
+.wave{animation:drift 3.2s linear infinite}
+.wave.back{animation-duration:5.5s;animation-direction:reverse;opacity:.45}
+@keyframes drift{from{transform:translateX(0)}to{transform:translateX(-100px)}}
+.bub{animation:rise 4s ease-in infinite;opacity:0}
+@keyframes rise{0%{transform:translateY(0);opacity:0}10%{opacity:.7}100%{transform:translateY(-240px);opacity:0}}
+.no-cyl .glass-body,.no-cyl .hw{opacity:.35}
+.no-cyl #liquid{opacity:0}
+.weights{align-self:stretch;display:grid;grid-template-columns:repeat(3,1fr);margin-top:auto;padding-top:14px;border-top:1px solid var(--line)}
+.weights div{text-align:center}
+.weights span{display:block;color:var(--muted);font-size:13px}
+.weights b{font-family:var(--cond);font-weight:600;font-size:22px;font-variant-numeric:tabular-nums}
+.cyl-caption{font-family:var(--cond);font-size:16px;color:var(--muted);margin-top:4px;text-align:center;min-height:22px}
+
+/* forecast */
+.forecast{display:grid;grid-template-columns:1.25fr 1fr;gap:0}
+.fc-main{padding:22px 26px;border-right:1px solid var(--line)}
+.fc-main .lbl{color:var(--muted);font-size:14px}
+.big{font-family:var(--cond);font-weight:600;font-size:clamp(54px,6.2vw,92px);line-height:.95;margin:6px 0 4px;letter-spacing:-.5px;font-variant-numeric:tabular-nums}
+.big small{font-size:.42em;font-weight:500;color:var(--muted);margin-left:4px;letter-spacing:0}
+.eta{font-size:15px;color:var(--muted)}
+.eta b{color:var(--text);font-weight:600}
+.bar{height:8px;border-radius:6px;background:#0b1a28;border:1px solid var(--line);margin-top:18px;position:relative;overflow:hidden}
+.bar i{position:absolute;left:0;top:0;bottom:0;background:linear-gradient(90deg,var(--liq-bot),var(--liq-top));transition:width 1s}
+.bar .thr{position:absolute;top:-2px;bottom:-2px;width:2px;background:var(--red)}
+.bar-legend{display:flex;justify-content:space-between;color:var(--muted);font-size:12.5px;margin-top:6px}
+.fc-side{display:grid;grid-template-rows:repeat(4,1fr)}
+.stat{display:flex;justify-content:space-between;align-items:baseline;padding:12px 22px;border-bottom:1px solid var(--line);gap:10px}
+.stat:last-child{border-bottom:0}
+.stat span{color:var(--muted);font-size:14px}
+.stat strong{font-family:var(--cond);font-weight:600;font-size:28px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.stat strong em{font-style:normal;font-size:15px;color:var(--muted);font-weight:500;margin-left:3px}
+
+/* chart */
+.chart{padding:18px 20px 12px;min-height:300px;display:flex;flex-direction:column}
+.chart-head{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap}
+.legend{display:flex;gap:16px;color:var(--muted);font-size:13px}
+.legend i{display:inline-block;width:14px;height:3px;border-radius:2px;margin-right:6px;vertical-align:middle}
+#chart{width:100%;flex:1;min-height:240px;margin-top:8px}
+.axis text{fill:var(--muted);font-size:11px;font-family:var(--body)}
+.gridl{stroke:#1a3349;stroke-width:1}
+
+/* bottom */
+.bottom{display:grid;grid-template-columns:1fr 1.15fr;gap:18px}
+.controls{padding:18px 20px}
+.btns{display:flex;gap:10px;flex-wrap:wrap;margin:12px 0 16px}
+.btn{border:1px solid var(--line);background:#0c1c2a;border-radius:10px;padding:9px 14px;cursor:pointer;font-weight:500;transition:border-color .15s,background .15s}
+.btn:hover{border-color:#2f5a7d;background:#10263a}
+.btn.primary{background:linear-gradient(180deg,#3d8bff,#2a6fe0);border-color:#3d8bff}
+.btn.primary:hover{background:linear-gradient(180deg,#4b95ff,#2f78ea)}
+.form{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;align-items:end}
+.form label{display:flex;flex-direction:column;gap:5px;font-size:13px;color:var(--muted)}
+.form input{background:#0b1a28;border:1px solid var(--line);border-radius:9px;padding:8px 10px;font-family:var(--cond);font-size:18px;width:100%}
+.form .btn{grid-column:1/-1;justify-self:start}
+.meta{display:flex;gap:18px;flex-wrap:wrap;color:var(--muted);font-size:13px;margin-top:14px}
+.meta a{color:var(--flame2)}
+.toast{color:var(--ok);font-size:13px;min-height:18px;margin-top:6px}
+.log{padding:18px 20px;display:flex;flex-direction:column;min-height:0}
+.log ul{list-style:none;margin:10px 0 0;padding:0;overflow:auto;max-height:228px}
+.log li{display:grid;grid-template-columns:66px 10px 1fr;gap:10px;align-items:baseline;padding:7px 0;border-bottom:1px solid #16304a;font-size:14px}
+.log li time{font-family:var(--cond);color:var(--muted);font-size:15px}
+.log li .k{width:8px;height:8px;border-radius:50%;background:var(--muted);align-self:center}
+.log li .k-run{background:var(--flame)} .log li .k-warn{background:var(--amber)} .log li .k-alert{background:var(--red)} .log li .k-filter{background:#a77bff}
+.empty-log{color:var(--muted);font-size:14px;margin-top:10px}
+
+
+/* offline models */
+.models{padding:18px 20px}
+.models-head{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap}
+.models-head p{margin:0;color:var(--muted);font-size:13px}
+.models table{width:100%;border-collapse:collapse;margin-top:10px;font-size:14px}
+.models th{text-align:left;font-weight:500;color:var(--muted);padding:8px 10px;border-bottom:1px solid var(--line);font-size:13px}
+.models td{padding:9px 10px;border-bottom:1px solid #16304a;font-variant-numeric:tabular-nums}
+.models td.num,.models th.num{text-align:right;font-family:var(--cond);font-size:18px}
+.models th.num{font-family:var(--body);font-size:13px}
+.models tr.live td{background:rgba(61,139,255,.08)}
+.models tr.live td:first-child{box-shadow:inset 3px 0 0 var(--flame)}
+.src{font-size:12.5px;color:var(--muted)}
+.src.real{color:var(--ok)}
+.links{display:flex;gap:16px;flex-wrap:wrap;margin-top:12px;font-size:13px;color:var(--muted)}
+.links a{color:var(--flame2)}
+.links code{font-family:var(--body);color:var(--text);background:#0b1a28;border:1px solid var(--line);border-radius:6px;padding:1px 6px}
+
+@media (max-width:1080px){.grid{grid-template-columns:1fr}.stage{flex-direction:row;flex-wrap:wrap;justify-content:center}#cyl{max-width:280px}}
+@media (max-width:760px){.forecast,.bottom{grid-template-columns:1fr}.fc-main{border-right:0;border-bottom:1px solid var(--line)}.form{grid-template-columns:1fr 1fr}.app{padding:16px}.clock{display:none}}
+@media (prefers-reduced-motion:reduce){.wave,.bub,.pill.live .dot{animation:none}#liquid,.bar i{transition:none}}
+</style>
+</head>
+<body>
+<div class="app" id="app" data-status="none">
+  <header>
+    <svg class="mark" viewBox="0 0 40 40" aria-hidden="true">
+      <defs><linearGradient id="fl" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#2c6ff0"/><stop offset="1" stop-color="#7ff0f4"/></linearGradient></defs>
+      <rect x="1" y="1" width="38" height="38" rx="11" fill="#0f2131" stroke="#1d3a52"/>
+      <path d="M20 8c4 5 8 9 8 15a8 8 0 0 1-16 0c0-3 1.5-5.5 3.5-7.5.3 2.4 1.6 3.8 3 4.3C17.6 15.8 18 12 20 8z" fill="url(#fl)"/>
+    </svg>
+    <div class="title">
+      <h1>LPG Depletion Monitor</h1>
+      <p>Live cylinder weight from the load cell, with a linear-regression refill forecast</p>
+    </div>
+    <div class="spacer"></div>
+    <div class="pill off" id="pill"><span class="dot"></span><span id="pillText">Connecting…</span></div>
+    <div class="clock" id="clock">--:--</div>
+  </header>
+
+  <div class="alert" id="alert" role="status" aria-live="polite">
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 9v4m0 4h.01M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/></svg>
+    <span id="alertText"></span>
+  </div>
+
+  <div class="grid">
+    <section class="panel stage" id="stage" aria-label="Cylinder on the scale">
+      <div class="stage-head">
+        <div><h2>Cylinder on the scale</h2><div class="sub" id="runInfo">No run yet</div></div>
+      </div>
+      <svg id="cyl" viewBox="0 0 300 530" role="img" aria-label="Transparent cylinder showing the gas level">
+        <defs>
+          <linearGradient id="glass" x1="0" x2="1">
+            <stop offset="0" stop-color="#cfe4ff" stop-opacity=".16"/><stop offset=".35" stop-color="#cfe4ff" stop-opacity=".03"/>
+            <stop offset=".8" stop-color="#cfe4ff" stop-opacity=".05"/><stop offset="1" stop-color="#cfe4ff" stop-opacity=".18"/>
+          </linearGradient>
+          <linearGradient id="liq" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" style="stop-color:var(--liq-top)" stop-opacity=".95"/><stop offset="1" style="stop-color:var(--liq-bot)" stop-opacity=".9"/>
+          </linearGradient>
+          <linearGradient id="liqShade" x1="0" x2="1">
+            <stop offset="0" stop-color="#000" stop-opacity=".25"/><stop offset=".3" stop-color="#000" stop-opacity="0"/>
+            <stop offset=".75" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".3"/>
+          </linearGradient>
+          <linearGradient id="brass" x1="0" x2="1"><stop offset="0" stop-color="#8a6a2e"/><stop offset=".5" stop-color="#e6c372"/><stop offset="1" stop-color="#8a6a2e"/></linearGradient>
+          <linearGradient id="steel" x1="0" x2="1"><stop offset="0" stop-color="#54687a"/><stop offset=".5" stop-color="#b9c7d3"/><stop offset="1" stop-color="#54687a"/></linearGradient>
+          <linearGradient id="plate" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c4d0da"/><stop offset="1" stop-color="#6f8394"/></linearGradient>
+          <clipPath id="bodyClip"><path d="M72 196C72 136 108 118 150 118C192 118 228 136 228 196L228 420C228 450 202 462 150 462C98 462 72 450 72 420Z"/></clipPath>
+        </defs>
+
+        <!-- valve and guard ring -->
+        <g class="hw">
+          <rect x="138" y="74" width="24" height="50" rx="3" fill="url(#steel)" fill-opacity=".6"/>
+          <ellipse cx="150" cy="30" rx="27" ry="7" fill="url(#brass)"/>
+          <rect x="143" y="30" width="14" height="26" fill="url(#brass)"/>
+          <rect x="132" y="54" width="36" height="24" rx="5" fill="url(#brass)"/>
+          <rect x="166" y="60" width="16" height="9" rx="3" fill="url(#brass)"/>
+          <path fill-rule="evenodd" fill="url(#steel)" fill-opacity=".55" stroke="#c8d6e2" stroke-opacity=".5"
+            d="M98 62a14 14 0 0 1 14-14h76a14 14 0 0 1 14 14v40H98ZM114 66v26h72V66a6 6 0 0 0-6-6h-60a6 6 0 0 0-6 6Z"/>
+        </g>
+
+        <!-- liquid -->
+        <g clip-path="url(#bodyClip)">
+          <g id="liquid" transform="translate(0,460)">
+            <path class="wave back" fill="url(#liq)" d="M0 4q25-9 50 0t50 0 50 0 50 0 50 0 50 0 50 0 50 0 50 0 50 0V400H0Z"/>
+            <path class="wave" fill="url(#liq)" d="M0 0q25-8 50 0t50 0 50 0 50 0 50 0 50 0 50 0 50 0 50 0 50 0V400H0Z"/>
+            <rect x="0" y="6" width="300" height="400" fill="url(#liqShade)"/>
+            <g fill="#fff">
+              <circle class="bub" cx="110" cy="300" r="2.4" style="animation-delay:0s"/>
+              <circle class="bub" cx="160" cy="320" r="1.8" style="animation-delay:1.3s"/>
+              <circle class="bub" cx="195" cy="290" r="2.2" style="animation-delay:2.4s"/>
+              <circle class="bub" cx="135" cy="330" r="1.5" style="animation-delay:3.1s"/>
+            </g>
+          </g>
+        </g>
+
+        <!-- glass body -->
+        <g class="glass-body">
+          <path d="M72 196C72 136 108 118 150 118C192 118 228 136 228 196L228 420C228 450 202 462 150 462C98 462 72 450 72 420Z" fill="url(#glass)" stroke="#cfe4ff" stroke-opacity=".5" stroke-width="2"/>
+          <path d="M90 190c2-30 16-48 40-56" stroke="#fff" stroke-opacity=".35" stroke-width="5" fill="none" stroke-linecap="round"/>
+          <rect x="86" y="206" width="9" height="200" rx="4.5" fill="#fff" fill-opacity=".12"/>
+          <rect x="209" y="214" width="4" height="180" rx="2" fill="#fff" fill-opacity=".10"/>
+          <line x1="72" y1="292" x2="228" y2="292" stroke="#cfe4ff" stroke-opacity=".14"/>
+          <path d="M92 452h116v20a6 6 0 0 1-6 6H98a6 6 0 0 1-6-6Z" fill="url(#steel)" fill-opacity=".45" stroke="#c8d6e2" stroke-opacity=".4"/>
+        </g>
+
+        <!-- level scale -->
+        <g id="ticks" class="axis"></g>
+        <g id="thrMark">
+          <line id="thrLine" x1="66" x2="234" stroke="#e5434a" stroke-width="1.5" stroke-dasharray="5 4"/>
+          <text id="thrText" x="62" text-anchor="end" fill="#ff9aa0" font-size="12" font-family="Barlow, sans-serif"></text>
+        </g>
+        <text id="pct" x="150" y="300" text-anchor="middle" font-family="Barlow Condensed, Arial Narrow, sans-serif" font-weight="700" font-size="58" fill="#fff" style="paint-order:stroke" stroke="#071420" stroke-opacity=".55" stroke-width="7">--</text>
+
+        <!-- weighing platform -->
+        <rect x="40" y="478" width="220" height="11" rx="4" fill="url(#plate)"/>
+        <rect x="58" y="489" width="184" height="34" rx="8" fill="#13283a" stroke="#24445f"/>
+        <rect x="102" y="495" width="96" height="22" rx="4" fill="#0b2a22" stroke="#1f5a47"/>
+        <text id="lcd" x="192" y="511.5" text-anchor="end" font-family="Barlow Condensed, Arial Narrow, sans-serif" font-weight="600" font-size="17" fill="#7dffc4">----.- g</text>
+        <circle cx="76" cy="506" r="4" fill="#24445f"/><circle cx="224" cy="506" r="4" fill="#24445f"/>
+      </svg>
+      <div class="cyl-caption" id="cylCaption">Waiting for the first reading</div>
+      <div class="weights"><div><span>Full</span><b id="wFull">--</b></div><div><span>Now</span><b id="wNow">--</b></div><div><span>Empty</span><b id="wEmpty">--</b></div></div>
+    </section>
+
+    <div class="right">
+      <section class="panel forecast" aria-label="Refill forecast">
+        <div class="fc-main">
+          <div class="lbl" id="fcLabel">Time until refill level</div>
+          <div class="big" id="fcBig">--</div>
+          <div class="eta" id="fcEta">Collecting readings for the forecast</div>
+          <div class="bar" aria-hidden="true"><i id="barFill" style="width:0"></i><span class="thr" id="barThr" style="left:20%"></span></div>
+          <div class="bar-legend"><span>Empty</span><span id="barThrLbl">Refill at 20%</span><span>Full</span></div>
+        </div>
+        <div class="fc-side">
+          <div class="stat"><span>Gas left</span><strong id="sGas">--</strong></div>
+          <div class="stat"><span>Usage rate</span><strong id="sRate">--</strong></div>
+          <div class="stat"><span>Until empty</span><strong id="sEmpty">--</strong></div>
+          <div class="stat"><span>Model fit (R²)</span><strong id="sFit">--</strong></div>
+        </div>
+      </section>
+
+      <section class="panel chart" aria-label="Level over time">
+        <div class="chart-head">
+          <h2>Level over this run</h2>
+          <div class="legend"><span><i style="background:linear-gradient(90deg,#2c6ff0,#7ff0f4)"></i>Measured</span><span><i style="background:#ffffff;opacity:.7"></i>Regression</span><span><i style="background:#e5434a"></i>Refill level</span></div>
+        </div>
+        <svg id="chart" viewBox="0 0 760 270" preserveAspectRatio="none" aria-label="Line chart of level percent over minutes"></svg>
+      </section>
+
+      <div class="bottom">
+        <section class="panel controls" aria-label="Scale controls">
+          <h2>Scale and cylinder</h2>
+          <div class="btns">
+            <button class="btn" id="bTare" title="Zero the scale with nothing on it">Zero the scale</button>
+            <button class="btn" id="bFull" title="Use the current weight as 100%">Set current weight as full</button>
+            <button class="btn" id="bRun" title="Start a fresh run from the current weight">Start a new run</button>
+          </div>
+          <form class="form" id="form">
+            <label>Empty cylinder (g)<input id="iEmpty" type="number" step="0.1" inputmode="decimal"></label>
+            <label>Full cylinder (g)<input id="iFull" type="number" step="0.1" inputmode="decimal"></label>
+            <label>Refill at (%)<input id="iThr" type="number" step="1" min="1" max="90" inputmode="numeric"></label>
+            <button class="btn primary" type="submit">Save settings</button>
+          </form>
+          <div class="toast" id="toast"></div>
+          <div class="meta"><span id="mReadings">0 readings</span><span id="mFiltered">0 filtered</span><a href="/live_readings.csv" download>Download live readings (CSV)</a></div>
+        </section>
+        <section class="panel log" aria-label="Activity">
+          <h2>Activity</h2>
+          <ul id="log"></ul>
+          <div class="empty-log" id="logEmpty">Nothing yet. Events appear here as the cylinder is used.</div>
+        </section>
+      </div>
+      <section class="panel models" aria-label="Offline models from KNIME">
+        <div class="models-head">
+          <h2>KNIME models next to this run</h2>
+          <p id="kmFile">Looking for model_summary.csv</p>
+        </div>
+        <table>
+          <thead><tr><th>Run</th><th>Data</th><th class="num">Slope (%/min)</th><th class="num">R²</th><th class="num">Time to refill (min)</th></tr></thead>
+          <tbody id="kmBody"></tbody>
+        </table>
+        <div class="links">
+          <span>KNIME, Orange and Power BI read <code id="fAll">01_acquisition/all_readings.csv</code></span>
+          <a href="/all_readings.csv" download>Download all readings</a>
+          <span>Live values for Power BI (Web): <code>http://localhost:8000/api/state</code></span>
+        </div>
+      </section>
+    </div>
+  </div>
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+const TOP = 120, BOT = 460;                       // liquid y for 100% and 0%
+const yOfLevel = l => BOT - (BOT - TOP) * l / 100;
+let editing = false, lastEventsKey = '';
+
+// static level ticks on the cylinder
+(() => {
+  let g = '';
+  for (let l = 0; l <= 100; l += 10) {
+    const y = yOfLevel(l), major = l % 20 === 0;
+    g += `<line x1="236" x2="${major ? 248 : 243}" y1="${y}" y2="${y}" stroke="#86a0b6" stroke-opacity="${major ? .8 : .45}"/>`;
+    if (major) g += `<text x="253" y="${y + 4}" font-size="12">${l}%</text>`;
+  }
+  $('ticks').innerHTML = g;
+})();
+
+function fmtDur(s) {
+  if (s == null || !isFinite(s)) return null;
+  s = Math.round(s);
+  if (s < 60) return [s, 's'];
+  const m = Math.floor(s / 60), r = s % 60;
+  if (m < 60) return [`${m}<small>min</small> ${String(r).padStart(2, '0')}`, 's'];
+  const h = Math.floor(m / 60);
+  return [`${h}<small>h</small> ${String(m % 60).padStart(2, '0')}`, 'min'];
+}
+const durText = s => { const d = fmtDur(s); return d ? (d[0] + `<small>${d[1]}</small>`).replace(/<small>/g, '<em>').replace(/<\/small>/g, '</em>') : '--'; };
+const clockAt = t => new Date(t * 1000).toLocaleTimeString([], {hour: '2-digit', minute: '2-digit', hour12: false});
+
+function render(s) {
+  const app = $('app');
+  app.dataset.status = s.status;
+  $('clock').textContent = new Date(s.now * 1000).toLocaleTimeString([], {hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false});
+
+  // connection pill
+  const pill = $('pill');
+  if (s.mode === 'demo') { pill.className = 'pill demo'; $('pillText').textContent = 'Demo, simulated cylinder'; }
+  else if (!s.connected) { pill.className = 'pill off'; $('pillText').textContent = s.port_msg || `Not connected to ${s.port}`; }
+  else if (s.age == null || s.age > 15) { pill.className = 'pill off'; $('pillText').textContent = `Connected to ${s.port}, waiting for readings`; }
+  else { pill.className = 'pill live'; $('pillText').textContent = `Live from ${s.port}`; }
+
+  // alert strip
+  const al = $('alert'), msgs = {
+    none: ['idle', 'Place the cylinder on the scale to start a run.'],
+    low: ['warn', `Gas is getting low. The refill level is ${s.threshold}%.`],
+    refill: ['bad', `Refill needed. The level is below ${s.threshold}%.`],
+    empty: ['bad', 'The cylinder is empty.'],
+  };
+  if (s.status === 'none' && s.last_raw != null && s.last_raw < -20)
+    msgs.none = ['bad', `The scale reads ${s.last_raw.toFixed(0)} g with nothing on it. Take everything off the platform and press Zero the scale.`];
+  if (msgs[s.status]) { al.className = 'alert show ' + msgs[s.status][0]; $('alertText').textContent = msgs[s.status][1]; }
+  else al.className = 'alert';
+
+  // cylinder
+  const stage = $('stage'), lvl = s.level;
+  stage.classList.toggle('no-cyl', s.status === 'none');
+  $('liquid').setAttribute('transform', `translate(0,${lvl == null ? BOT + 6 : yOfLevel(lvl)})`);
+  $('pct').textContent = lvl == null ? '--' : Math.round(lvl) + '%';
+  const ty = yOfLevel(s.threshold);
+  $('thrLine').setAttribute('y1', ty); $('thrLine').setAttribute('y2', ty);
+  $('thrText').setAttribute('y', ty + 4); $('thrText').textContent = `Refill`;
+  $('lcd').textContent = s.weight == null ? '0.0 g' : s.weight.toFixed(1) + ' g';
+  $('runInfo').textContent = s.run_start ? `Run ${s.run}, started ${clockAt(s.run_start)}` : 'No run yet';
+  $('cylCaption').textContent = s.status === 'none' ? 'Place the cylinder on the scale'
+    : `${s.net.toFixed(1)} g of gas on a ${(s.w_full - s.w_empty).toFixed(0)} g fill`;
+
+  $('wFull').textContent = s.w_full != null ? s.w_full.toFixed(1) + ' g' : '--';
+  $('wNow').textContent = s.weight != null ? s.weight.toFixed(1) + ' g' : '--';
+  $('wEmpty').textContent = s.w_empty.toFixed(1) + ' g';
+
+  // forecast
+  const st = s.stats || {};
+  if (s.status === 'none') { $('fcBig').innerHTML = '--'; $('fcEta').textContent = 'No cylinder on the scale'; }
+  else if (s.status === 'refill' || s.status === 'empty') { $('fcBig').innerHTML = 'Now'; $('fcEta').innerHTML = `Level is <b>${lvl.toFixed(1)}%</b>, below the ${s.threshold}% refill level`; }
+  else if (st.t_thr_s != null) {
+    const d = fmtDur(st.t_thr_s);
+    $('fcBig').innerHTML = d[0] + `<small>${d[1]}</small>`;
+    $('fcEta').innerHTML = `Refill level expected around <b>${clockAt(s.now + st.t_thr_s)}</b> at the current usage`;
+  } else { $('fcBig').innerHTML = '--'; $('fcEta').textContent = st.n ? 'No usage detected yet. The forecast starts once the weight drops.' : 'Collecting readings for the forecast'; }
+  $('barFill').style.width = (lvl || 0) + '%';
+  $('barThr').style.left = s.threshold + '%';
+  $('barThrLbl').textContent = `Refill at ${s.threshold}%`;
+  $('sGas').innerHTML = s.net == null ? '--' : `${Math.max(0, s.net).toFixed(1)}<em>g</em>`;
+  $('sRate').innerHTML = st.rate_gpm != null && st.rate_gpm > 0 ? `${st.rate_gpm.toFixed(1)}<em>g/min</em>` : '--';
+  $('sEmpty').innerHTML = st.t_empty_s != null ? durText(st.t_empty_s) : '--';
+  $('sFit').innerHTML = st.r2 != null ? `${st.r2.toFixed(2)}<em>n=${st.n}</em>` : '--';
+
+  drawChart(s);
+
+  // KNIME models table
+  const km = s.knime, live = s.stats || {};
+  let rows = '';
+  if (s.status !== 'none' && live.b1 != null) {
+    const ts = live.b1 < 0 ? ((s.threshold - live.b0) / live.b1).toFixed(1) : '--';
+    rows += `<tr class="live"><td>Run ${s.run} (now)</td><td><span class="src real">Live from the load cell</span></td><td class="num">${live.b1.toFixed(2)}</td><td class="num">${live.r2.toFixed(2)}</td><td class="num">${ts}</td></tr>`;
+  }
+  if (km && km.runs) {
+    $('kmFile').textContent = `From ${km.file.replace(/\\/g, '/')}, updated ${new Date(km.updated * 1000).toLocaleString([], {day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit', hour12: false})}`;
+    rows += km.runs.map(r => `<tr><td>${r.run ? 'Run ' + r.run : 'KNIME model'}</td><td><span class="src ${/real/i.test(r.source) ? 'real' : ''}">${r.source || 'KNIME output'}</span></td>
+      <td class="num">${r.slope != null ? r.slope.toFixed(2) : '--'}</td><td class="num">${r.r2 != null ? r.r2.toFixed(2) : '--'}</td><td class="num">${r.tstar != null ? r.tstar.toFixed(1) : '--'}</td></tr>`).join('');
+  } else $('kmFile').textContent = 'Run the KNIME workflow to see its models here';
+  $('kmBody').innerHTML = rows || '<tr><td colspan="5" class="src">No models yet</td></tr>';
+  if (s.files && s.files.all) $('fAll').textContent = s.files.all.replace(/\\/g, '/');
+
+  // settings form (don't overwrite while typing)
+  if (!editing) {
+    $('iEmpty').value = s.w_empty ?? '';
+    $('iFull').value = s.w_full != null ? s.w_full.toFixed(1) : '';
+    $('iThr').value = s.threshold;
+  }
+  $('mReadings').textContent = `${s.valid} readings this run`;
+  $('mFiltered').textContent = `${s.filtered} filtered as invalid`;
+
+  // activity log
+  const key = s.events.length + (s.events[0] ? s.events[0].t : '');
+  if (key !== lastEventsKey) {
+    lastEventsKey = key;
+    $('log').innerHTML = s.events.map(e =>
+      `<li><time>${new Date(e.t * 1000).toLocaleTimeString([], {hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false})}</time><span class="k k-${e.kind}"></span><span>${e.msg}</span></li>`).join('');
+    $('logEmpty').style.display = s.events.length ? 'none' : 'block';
+  }
+}
+
+function drawChart(s) {
+  const W = 760, H = 270, L = 40, R = 14, T = 12, B = 26;
+  const pts = s.readings.filter(r => r[2] != null).map(r => [r[0] / 60, r[2]]);
+  const st = s.stats || {};
+  let xmax = Math.max(2, pts.length ? pts[pts.length - 1][0] : 0);
+  let tStar = null;
+  if (st.b1 != null && st.b1 < 0) {
+    tStar = (s.threshold - st.b0) / st.b1;
+    if (tStar > xmax && tStar < xmax * 3) xmax = tStar;
+  }
+  xmax *= 1.04;
+  const X = m => L + (W - L - R) * m / xmax, Y = l => T + (H - T - B) * (1 - l / 100);
+  let g = '<defs><linearGradient id="area" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#62e3ea" stop-opacity=".28"/><stop offset="1" stop-color="#3d8bff" stop-opacity="0"/></linearGradient>' +
+          '<linearGradient id="ln" x1="0" x2="1"><stop offset="0" stop-color="#2c6ff0"/><stop offset="1" stop-color="#7ff0f4"/></linearGradient></defs><g class="axis">';
+  for (let l = 0; l <= 100; l += 20) g += `<line class="gridl" x1="${L}" x2="${W - R}" y1="${Y(l)}" y2="${Y(l)}"/><text x="${L - 8}" y="${Y(l) + 4}" text-anchor="end">${l}%</text>`;
+  const step = xmax > 90 ? 15 : xmax > 40 ? 10 : xmax > 15 ? 5 : xmax > 6 ? 2 : 1;
+  for (let m = 0; m <= xmax; m += step) g += `<text x="${X(m)}" y="${H - 6}" text-anchor="middle">${m} min</text>`;
+  g += '</g>';
+  g += `<line x1="${L}" x2="${W - R}" y1="${Y(s.threshold)}" y2="${Y(s.threshold)}" stroke="#e5434a" stroke-dasharray="6 5" stroke-width="1.5"/>`;
+  if (pts.length > 1) {
+    const d = pts.map((p, i) => (i ? 'L' : 'M') + X(p[0]).toFixed(1) + ' ' + Y(p[1]).toFixed(1)).join('');
+    g += `<path d="${d}L${X(pts[pts.length - 1][0]).toFixed(1)} ${Y(0)}L${X(pts[0][0]).toFixed(1)} ${Y(0)}Z" fill="url(#area)"/>`;
+    g += `<path d="${d}" fill="none" stroke="url(#ln)" stroke-width="2.4" stroke-linejoin="round"/>`;
+    const last = pts[pts.length - 1];
+    g += `<circle cx="${X(last[0])}" cy="${Y(last[1])}" r="4.5" fill="#7ff0f4" stroke="#0a1622" stroke-width="2"/>`;
+  }
+  if (st.b1 != null) {
+    const xe = tStar != null && tStar > 0 && tStar <= xmax ? tStar : xmax;
+    const ye = Math.max(0, st.b0 + st.b1 * xe);
+    g += `<line x1="${X(0)}" y1="${Y(Math.min(100, st.b0))}" x2="${X(xe)}" y2="${Y(ye)}" stroke="#fff" stroke-opacity=".7" stroke-width="1.6" stroke-dasharray="2 4"/>`;
+    if (tStar != null && tStar > 0 && tStar <= xmax && st.t_thr_s != null) {
+      const cx = X(tStar), cy = Y(s.threshold);
+      g += `<circle cx="${cx}" cy="${cy}" r="5" fill="#e5434a"/><text x="${Math.min(cx, W - R - 4)}" y="${cy - 10}" text-anchor="end" fill="#ffb3b6" font-size="12">Refill around ${clockAt(s.now + st.t_thr_s)}</text>`;
+    }
+  }
+  if (!pts.length) g += `<text x="${W / 2}" y="${H / 2}" text-anchor="middle" fill="#86a0b6" font-size="14">The chart starts when a cylinder is on the scale</text>`;
+  $('chart').innerHTML = g;
+}
+
+async function poll() {
+  try { render(await (await fetch('/api/state', {cache: 'no-store'})).json()); }
+  catch (e) { $('pill').className = 'pill off'; $('pillText').textContent = 'Dashboard server stopped'; }
+  setTimeout(poll, 800);
+}
+
+async function cmd(c, extra = '', msg = '') {
+  const r = await fetch('/api/cmd?c=' + c + extra);
+  $('toast').textContent = r.ok ? msg : 'That did not work. Check the values and try again.';
+  setTimeout(() => $('toast').textContent = '', 3500);
+}
+$('bTare').onclick = () => cmd('tare', '', 'Scale zeroed.');
+$('bFull').onclick = () => cmd('full', '', 'Current weight saved as full. Put the cylinder on first if the level does not change.');
+$('bRun').onclick = () => cmd('newrun', '', 'New run started.');
+['iEmpty', 'iFull', 'iThr'].forEach(id => { $(id).onfocus = () => editing = true; $(id).onblur = () => setTimeout(() => editing = false, 300); });
+$('form').onsubmit = e => {
+  e.preventDefault(); editing = false;
+  cmd('settings', `&wempty=${$('iEmpty').value}&wfull=${$('iFull').value}&thr=${$('iThr').value}`, 'Settings saved.');
+};
+poll();
+</script>
+</body>
+</html>
