@@ -42,6 +42,7 @@ Run 1 (real) is only 6.7 min long and stopped at 25 %; a whole-run fit gives R²
 05_powerbi/              LPG_Depletion_Dashboard.pbix
 esp32_live/              esp32_live.ino (one reading per second for the dashboard)
 app.py, dashboard.html   live localhost dashboard
+Vino_Aldrin_E_192511481_CSA1604_DWDM_Capstone_Presentation.pptx   capstone presentation
 ```
 
 ## How to run
